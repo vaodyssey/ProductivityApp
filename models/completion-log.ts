@@ -12,4 +12,5 @@ export interface CompletionLogWithImage {
   goodHabitName: string;
   goodImageUrl: string;
   completionRate: number;
+  description: string;
 }

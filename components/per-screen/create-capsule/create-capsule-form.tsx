@@ -61,7 +61,13 @@ const CapsuleForm: React.FC<CapsuleFormProps> = ({ mode }) => {
             name={"goodHabitName"}
           />
         </View>
-
+        <View style={styles.formItem}>
+          <Text style={FONT_STYLES.H5_STYLE}>Description *</Text>
+          <TextInput
+            placeholder="e.g. Learn Japanese 3 times per day "
+            name={"description"}
+          />
+        </View>
         <View style={styles.formItem}>
           <Text style={FONT_STYLES.H5_STYLE}>Accountable Application *</Text>
           <TextInput
@@ -74,7 +80,9 @@ const CapsuleForm: React.FC<CapsuleFormProps> = ({ mode }) => {
           />
         </View>
         <View style={styles.formItem}>
-          <Text style={FONT_STYLES.H5_STYLE}>Select your worst image *</Text>
+          <Text style={FONT_STYLES.H5_STYLE}>
+            Pick some motivational image *
+          </Text>
           <ImagePickerWrapper
             // setImage={(image) => setValue("imageUrl", image)}
             imageHookFormPath={"goodImageUrl"}

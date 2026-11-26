@@ -1,6 +1,7 @@
 export interface Capsule {
   id: string;
   goodHabitName: string;
+  description: string;
   badAppPackageName: string;
   goodImageUrl: string;
 }

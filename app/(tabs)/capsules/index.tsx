@@ -51,7 +51,7 @@ const CapsulesScreen = () => {
         label="Create"
         variant={ButtonVariants.PRIMARY}
         onPress={() => {
-          router.navigate("/(tabs)/capsules/create-capsule"); // Navigate back to the home screen
+          router.navigate("/create-capsule"); // Navigate back to the home screen
         }}
       />
     </View>

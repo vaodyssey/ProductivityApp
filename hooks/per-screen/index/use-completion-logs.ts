@@ -1,8 +1,9 @@
+import { Capsule } from "@/models/capsule";
 import { CompletionLogWithImage } from "@/models/completion-log";
 import CapsuleRepository from "@/repository/capsule-repository";
 import CompletionLogRepository from "@/repository/completion-log-repository";
 import { getWeekRange, toDateString } from "@/utils/date";
-import { useFocusEffect, usePathname } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 
 interface UseCompletionLogsProps {
@@ -13,7 +14,6 @@ export const useCompletionLogs = ({
   capsuleRepository,
   completionLogRepository,
 }: UseCompletionLogsProps) => {
-  const pathName = usePathname();
   const [dailyCompletionLogs, setDailyCompletionLogs] = useState<
     CompletionLogWithImage[]
   >([]);
@@ -45,14 +45,18 @@ export const useCompletionLogs = ({
       .sort((a, b) => b.dateTime.localeCompare(a.dateTime));
   };
 
-  const getWeeklyCompletionLogs = async (capsuleId: string) => {
+  const getWeeklyCompletionLogs = async (capsule: Capsule) => {
     const { startOfWeek, endOfWeek } = getWeekRange();
     const weeklyCompletionLogs = await completionLogRepository.getByDateRange(
-      capsuleId,
+      capsule.id,
       toDateString(startOfWeek),
       toDateString(endOfWeek),
     );
-    return calculateCompletionRate(weeklyCompletionLogs);
+    const withDescriptionCompletionLogs = weeklyCompletionLogs.map((wcl) => ({
+      ...wcl,
+      description: capsule.description,
+    }));
+    return calculateCompletionRate(withDescriptionCompletionLogs);
   };
 
   const getCompletionLogs = async () => {
@@ -63,7 +67,7 @@ export const useCompletionLogs = ({
 
     for (const capsule of capsules) {
       const { completionRatePerCapsule, weeklyCompletionRatePerCapsule } =
-        await getWeeklyCompletionLogs(capsule.id);
+        await getWeeklyCompletionLogs(capsule);
       totalCompletionRate += completionRatePerCapsule;
       tempWeeklyCompletionLogs.push(...weeklyCompletionRatePerCapsule);
     }

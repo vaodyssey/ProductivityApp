@@ -18,8 +18,9 @@ export default class CapsuleRepository implements ICapsuleRepository {
   async create(capsule: Capsule): Promise<number> {
     try {
       const lastId = await this.db.runAsync(
-        "INSERT INTO capsules (id, goodHabitName, badAppPackageName, goodImageUrl) VALUES (?, ?, ?, ?)",
+        "INSERT INTO capsules (id, description, goodHabitName, badAppPackageName, goodImageUrl) VALUES (?, ?, ?, ?, ?)",
         capsule.id,
+        capsule.description,
         capsule.goodHabitName,
         capsule.badAppPackageName,
         capsule.goodImageUrl,
@@ -33,7 +34,7 @@ export default class CapsuleRepository implements ICapsuleRepository {
   async getById(id: number): Promise<Capsule | null> {
     try {
       const query =
-        "SELECT id, goodHabitName, badAppPackageName, goodImageUrl FROM capsules WHERE id = ?";
+        "SELECT id, description, goodHabitName, badAppPackageName, goodImageUrl FROM capsules WHERE id = ?";
       const result = await this.db.getFirstAsync<Capsule>(query, id);
       return result;
     } catch (e) {
@@ -44,7 +45,7 @@ export default class CapsuleRepository implements ICapsuleRepository {
   async getAll(): Promise<Capsule[]> {
     try {
       const query =
-        "SELECT id, goodHabitName, badAppPackageName, goodImageUrl FROM capsules ORDER BY id ASC";
+        "SELECT id, description, goodHabitName, badAppPackageName, goodImageUrl FROM capsules ORDER BY id ASC";
       const res = await this.db.getAllAsync<Capsule>(query);
       return res;
     } catch (e) {
@@ -64,7 +65,8 @@ export default class CapsuleRepository implements ICapsuleRepository {
     try {
       if (!capsule.id) return 0;
       const result = await this.db.runAsync(
-        "UPDATE capsules SET goodHabitName = ?, badAppPackageName = ?, goodImageUrl = ? WHERE id = ?",
+        "UPDATE capsules SET description = ?, goodHabitName = ?, badAppPackageName = ?, goodImageUrl = ? WHERE id = ?",
+        capsule.description,
         capsule.goodHabitName,
         capsule.badAppPackageName,
         capsule.goodImageUrl,

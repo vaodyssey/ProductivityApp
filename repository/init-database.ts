@@ -15,6 +15,7 @@ export async function initDatabaseIfApplicable(db: SQLite.SQLiteDatabase) {
   await db.execAsync(`
     CREATE TABLE IF NOT EXISTS ${CAPSULES_TABLE_NAME} (
       id STRING PRIMARY KEY, 
+      description TEXT NOT NULL,
       goodHabitName TEXT NOT NULL, 
       badAppPackageName TEXT NOT NULL, 
       goodImageUrl TEXT NOT NULL
