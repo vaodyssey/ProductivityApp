@@ -1,4 +1,4 @@
-import { DayOfWeek } from "@/types/day-of-week";
+import { DayOfWeek } from "@/types/date";
 
 export const DAYS_OF_WEEK: DayOfWeek[] = [
   { id: 0, label: "S" },

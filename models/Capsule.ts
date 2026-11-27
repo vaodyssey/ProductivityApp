@@ -4,4 +4,6 @@ export interface Capsule {
   description: string;
   badAppPackageName: string;
   goodImageUrl: string;
+  selectedDays: string;
+  nextRefreshDate: string;
 }

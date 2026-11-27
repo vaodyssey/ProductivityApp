@@ -4,13 +4,32 @@ import { CompletionLog } from "@/models/completion-log";
 import CapsuleRepository from "@/repository/capsule-repository";
 import CompletionLogRepository from "@/repository/completion-log-repository";
 import { bumpId } from "@/utils/database";
-import { getWeekDateTimes } from "@/utils/date";
+import {
+  deserializeWeekdays,
+  getStartOfWeek,
+  getWeekDateTimes,
+  serializeWeekdays,
+  toDateString,
+} from "@/utils/date";
 
 interface CreateCapsuleProps {
   completionLogRepository: CompletionLogRepository;
   capsuleRepository: CapsuleRepository;
   capsule: Capsule;
   selectedDays: number[];
+}
+
+type RefreshWeeklyCompletionLogsType = Omit<
+  CreateCapsuleProps,
+  "selectedDays" | "capsuleRepository"
+>;
+
+interface RefreshWeeklyCompletionLogsProps extends RefreshWeeklyCompletionLogsType {}
+
+interface CreateCompletionLogsProps {
+  completionLogRepository: CompletionLogRepository;
+  weekDates: string[];
+  capsuleId: string;
 }
 
 export async function createCapsule({
@@ -26,6 +45,45 @@ export async function createCapsule({
   if (!latestCapsuleId) latestCapsuleId = `${CAPSULE_ID_PREFIX}_0001`;
   else latestCapsuleId = bumpId(latestCapsuleId);
 
+  await createCompletionLogs({
+    completionLogRepository,
+    capsuleId: latestCapsuleId,
+    weekDates,
+  });
+
+  capsule.id = latestCapsuleId;
+  capsule.selectedDays = serializeWeekdays(selectedDays);
+  const nextRefreshDate = getNextRefreshDate();
+  capsule.nextRefreshDate = toDateString(nextRefreshDate);
+  await capsuleRepository.create(capsule);
+}
+
+export async function refreshWeeklyCompletionLogs({
+  completionLogRepository,
+  capsule,
+}: RefreshWeeklyCompletionLogsProps) {
+  const weekDays = deserializeWeekdays(capsule.selectedDays);
+  const weekDates = getWeekDateTimes(weekDays);
+  await createCompletionLogs({
+    completionLogRepository,
+    capsuleId: capsule.id,
+    weekDates,
+  });
+}
+
+export const getNextRefreshDate = () => {
+  const today = new Date();
+  const startOfWeek = getStartOfWeek(new Date(today));
+  const startOfNextWeek = new Date(startOfWeek);
+  startOfNextWeek.setDate(startOfWeek.getDate() + 7);
+  return startOfNextWeek;
+};
+
+async function createCompletionLogs({
+  completionLogRepository,
+  capsuleId,
+  weekDates,
+}: CreateCompletionLogsProps) {
   let latestCompletionLogId = await completionLogRepository.getLatestId();
 
   if (!latestCompletionLogId)
@@ -36,12 +94,10 @@ export async function createCapsule({
       id: latestCompletionLogId,
       dateTime,
       completed: false,
-      capsuleId: latestCapsuleId,
+      capsuleId: capsuleId,
     } as CompletionLog;
     latestCompletionLogId = bumpId(latestCompletionLogId);
     return completionLog;
   });
   await completionLogRepository.bulkCreate(completionLogs);
-  capsule.id = latestCapsuleId;
-  await capsuleRepository.create(capsule);
 }

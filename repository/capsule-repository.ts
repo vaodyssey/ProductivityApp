@@ -17,15 +17,21 @@ export default class CapsuleRepository implements ICapsuleRepository {
   }
   async create(capsule: Capsule): Promise<number> {
     try {
-      const lastId = await this.db.runAsync(
-        "INSERT INTO capsules (id, description, goodHabitName, badAppPackageName, goodImageUrl) VALUES (?, ?, ?, ?, ?)",
+      const result = await this.db.runAsync(
+        `INSERT INTO capsules (
+          id, description, goodHabitName,
+          badAppPackageName, goodImageUrl,
+          selectedDays, nextRefreshDate
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
         capsule.id,
         capsule.description,
         capsule.goodHabitName,
         capsule.badAppPackageName,
         capsule.goodImageUrl,
+        capsule.selectedDays,
+        capsule.nextRefreshDate,
       );
-      return lastId.lastInsertRowId as number;
+      return result.lastInsertRowId;
     } catch (e) {
       console.error("Error creating capsule:", e);
       throw new Error("Failed to create capsule due to a database error.");
@@ -33,8 +39,18 @@ export default class CapsuleRepository implements ICapsuleRepository {
   }
   async getById(id: number): Promise<Capsule | null> {
     try {
-      const query =
-        "SELECT id, description, goodHabitName, badAppPackageName, goodImageUrl FROM capsules WHERE id = ?";
+      const query = `
+        SELECT
+          id,
+          description,
+          goodHabitName,
+          badAppPackageName,
+          goodImageUrl,
+          selectedDays,
+          nextRefreshDate
+        FROM capsules
+        WHERE id = ?
+      `;
       const result = await this.db.getFirstAsync<Capsule>(query, id);
       return result;
     } catch (e) {
@@ -44,8 +60,18 @@ export default class CapsuleRepository implements ICapsuleRepository {
   }
   async getAll(): Promise<Capsule[]> {
     try {
-      const query =
-        "SELECT id, description, goodHabitName, badAppPackageName, goodImageUrl FROM capsules ORDER BY id ASC";
+      const query = `
+        SELECT
+          id,
+          description,
+          goodHabitName,
+          badAppPackageName,
+          goodImageUrl,
+          selectedDays,
+          nextRefreshDate
+        FROM capsules
+        ORDER BY id ASC
+      `;
       const res = await this.db.getAllAsync<Capsule>(query);
       return res;
     } catch (e) {
@@ -65,11 +91,21 @@ export default class CapsuleRepository implements ICapsuleRepository {
     try {
       if (!capsule.id) return 0;
       const result = await this.db.runAsync(
-        "UPDATE capsules SET description = ?, goodHabitName = ?, badAppPackageName = ?, goodImageUrl = ? WHERE id = ?",
+        `UPDATE capsules
+          SET
+            description = ?,
+            goodHabitName = ?,
+            badAppPackageName = ?,
+            goodImageUrl = ?,
+            selectedDays = ?,
+            nextRefreshDate = ?
+          WHERE id = ?`,
         capsule.description,
         capsule.goodHabitName,
         capsule.badAppPackageName,
         capsule.goodImageUrl,
+        capsule.selectedDays,
+        capsule.nextRefreshDate,
         capsule.id,
       );
       return result.changes;

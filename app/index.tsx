@@ -8,7 +8,11 @@
 // import { StyleSheet, View } from "react-native";
 
 import { ProgressBuddy } from "@/components/per-screen/index/progress-buddy";
+import { useRefreshWeeklyCompletionLogs } from "@/hooks/use-refresh-weekly-completion-logs";
+import CapsuleRepository from "@/repository/capsule-repository";
+import CompletionLogRepository from "@/repository/completion-log-repository";
 import { SCREEN_HEIGHT } from "@gorhom/bottom-sheet";
+import { useSQLiteContext } from "expo-sqlite";
 import React, { useRef } from "react";
 import { StyleSheet } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
@@ -51,6 +55,15 @@ const IndexScreen = () => {
   //   VpnAppBlockerModule.startVpn(capsules);
   // };
   const scrollViewRef = useRef<ScrollView>(null);
+  const db = useSQLiteContext();
+  //TODO: Improve Completion Log Repository & Capsule Repository as shared component
+
+  const completionLogRepository = new CompletionLogRepository(db);
+  const capsuleRepository = new CapsuleRepository(db);
+  useRefreshWeeklyCompletionLogs({
+    completionLogRepository,
+    capsuleRepository,
+  });
 
   return (
     <ScrollView
