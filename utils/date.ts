@@ -73,7 +73,7 @@ export const deserializeWeekdays = (json: string) => {
 export function getWeekOffset(
   date: string,
   now = new Date(),
-  weekStartsOn = 1,
+  weekStartsOn = 0,
 ) {
   const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
   const diff =

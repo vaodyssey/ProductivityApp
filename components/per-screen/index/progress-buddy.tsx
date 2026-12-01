@@ -53,11 +53,14 @@ export const ProgressBuddy = ({ scrollViewRef }: ToggleScrollViewProps) => {
     paddingTop: insets.top + SCREEN_HEIGHT * 0.05,
     paddingBottom: insets.bottom + SCREEN_HEIGHT * 0.05,
   };
+  //background height needs to span all over the screen (including top and bottom insets)
+  const linearBgHeight = SCREEN_HEIGHT + insets.top + insets.bottom;
   return (
     <LinearGradientBackground
       colors={LINEAR_GRADIENT_2}
       start={{ x: 0.6, y: 0.3 }}
-      end={{ x: 1, y: 1 }}
+      end={{ x: 1, y: 1.5 }}
+      style={{ height: linearBgHeight }}
     >
       {!atLeastOneCapsuleExists ? (
         <View

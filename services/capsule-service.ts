@@ -39,6 +39,9 @@ export async function createCapsule({
   selectedDays,
 }: CreateCapsuleProps) {
   const weekDates = getWeekDateTimes(selectedDays);
+  const today = toDateString(new Date());
+  const weekDatesFromCurrentDate = weekDates.filter((date) => date >= today);
+
   // e.g. ["2026-10-25", "2026-10-26", ..., "2026-10-31"]
   console.log("weekdates: ", weekDates);
   let latestCapsuleId = await capsuleRepository.getLatestId();
@@ -48,7 +51,7 @@ export async function createCapsule({
   await createCompletionLogs({
     completionLogRepository,
     capsuleId: latestCapsuleId,
-    weekDates,
+    weekDates: weekDatesFromCurrentDate,
   });
 
   capsule.id = latestCapsuleId;

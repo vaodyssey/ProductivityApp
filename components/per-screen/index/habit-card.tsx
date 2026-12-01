@@ -37,10 +37,15 @@ interface HabitCardProps {
 
 interface HabitCardSideProps extends HabitCardProps {
   progress: SharedValue<number>;
+  onPress: () => void;
 }
 
-const BackgroundOverlay = ({ completionLog, onCompletion }: HabitCardProps) => {
-  const completionRate = 0.9;
+const BackgroundOverlay = ({
+  completionLog,
+  onCompletion,
+  onPress,
+}: Omit<HabitCardSideProps, "progress">) => {
+  const completionRate = completionLog.completionRate;
   const habitSubInfo: TextStyle = {
     color: completionRate < 0.7 ? COLOR_WHITE : COLOR_BLACK_1, //TODO: Enhance image background color detection here
   };
@@ -51,20 +56,30 @@ const BackgroundOverlay = ({ completionLog, onCompletion }: HabitCardProps) => {
         { backgroundColor: `rgba(0, 0, 0, ${1 - completionRate})` },
       ]}
     >
-      {completionLog.completed ? (
-        <View style={styles.completeCheckMark}>
-          <Ionicons name="checkmark-circle-outline" size={100} color="white" />
-        </View>
-      ) : (
-        <View style={styles.habitInfo}>
-          <Text style={[habitSubInfo, FONT_STYLES.H3_STYLE]}>
-            {completionLog.goodHabitName}
-          </Text>
-          <Text style={[habitSubInfo, FONT_STYLES.H5_STYLE]}>
-            {completionLog.dateTime}
-          </Text>
-        </View>
-      )}
+      <Pressable
+        onPress={onPress}
+        android_ripple={null}
+        style={{ height: HABIT_CARD_HEIGHT * 0.7 }}
+      >
+        {completionLog.completed ? (
+          <View style={styles.completeCheckMark}>
+            <Ionicons
+              name="checkmark-circle-outline"
+              size={100}
+              color="white"
+            />
+          </View>
+        ) : (
+          <View style={styles.habitInfo}>
+            <Text style={[habitSubInfo, FONT_STYLES.H3_STYLE]}>
+              {completionLog.goodHabitName}
+            </Text>
+            <Text style={[habitSubInfo, FONT_STYLES.H5_STYLE]}>
+              {completionLog.dateTime}
+            </Text>
+          </View>
+        )}
+      </Pressable>
       <Button
         onPress={() => onCompletion(completionLog.id)}
         icon="checkmark-circle-outline"
@@ -78,6 +93,7 @@ const Frontside = ({
   completionLog,
   onCompletion,
   progress,
+  onPress,
 }: HabitCardSideProps) => {
   const frontStyle = useAnimatedStyle(() => ({
     transform: [
@@ -94,9 +110,11 @@ const Frontside = ({
         }}
         style={styles.imageStyle}
       />
+
       <BackgroundOverlay
         completionLog={completionLog}
         onCompletion={onCompletion}
+        onPress={onPress}
       />
     </Animated.View>
   );
@@ -105,6 +123,7 @@ const Frontside = ({
 const Backside = ({
   progress,
   completionLog,
+  onPress,
 }: Omit<HabitCardSideProps, "onCompletion">) => {
   const backStyle = useAnimatedStyle(() => ({
     transform: [
@@ -114,18 +133,24 @@ const Backside = ({
   }));
 
   return (
-    <Animated.View style={[styles.backSide, styles.cardContainer, backStyle]}>
-      <LinearGradientBackground
-        colors={LINEAR_GRADIENT_1}
-        start={{ x: 0.6, y: 0.3 }}
-        end={{ x: 1, y: 1 }}
-        style={{ width: "100%" }}
-      >
-        <Text style={{ ...FONT_STYLES.H2_STYLE, color: COLOR_WHITE }}>
-          {completionLog.description}
-        </Text>
-      </LinearGradientBackground>
-    </Animated.View>
+    <Pressable onPress={onPress} android_ripple={null}>
+      <Animated.View style={[styles.backSide, styles.cardContainer, backStyle]}>
+        <LinearGradientBackground
+          colors={LINEAR_GRADIENT_1}
+          start={{ x: 0.6, y: 0.3 }}
+          end={{ x: 1, y: 1 }}
+          style={{
+            width: "100%",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Text style={{ ...FONT_STYLES.H2_STYLE, color: COLOR_WHITE }}>
+            {completionLog.description}
+          </Text>
+        </LinearGradientBackground>
+      </Animated.View>
+    </Pressable>
   );
 };
 
@@ -143,14 +168,19 @@ const HabitCard: React.FC<HabitCardProps> = ({
   };
 
   return (
-    <Pressable onPress={onPress} android_ripple={null}>
+    <>
       <Frontside
         completionLog={completionLog}
         onCompletion={onCompletion}
         progress={progress}
+        onPress={onPress}
       />
-      <Backside completionLog={completionLog} progress={progress} />
-    </Pressable>
+      <Backside
+        completionLog={completionLog}
+        progress={progress}
+        onPress={onPress}
+      />
+    </>
   );
 };
 
@@ -160,15 +190,13 @@ const styles = StyleSheet.create({
     height: HABIT_CARD_HEIGHT,
     borderRadius: 12,
     overflow: "hidden",
-    elevation: 3,
     justifyContent: "center",
     alignItems: "center",
     backfaceVisibility: "hidden",
   },
-  frontSide: {},
+  frontSide: { position: "absolute", zIndex: 1 },
   backSide: {
-    ...StyleSheet.absoluteFillObject,
-    color: COLOR_WHITE,
+    zIndex: 2,
   },
   backgroundOverlay: {
     flex: 1,
