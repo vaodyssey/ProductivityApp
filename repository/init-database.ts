@@ -19,8 +19,7 @@ export async function initDatabaseIfApplicable(db: SQLite.SQLiteDatabase) {
       goodHabitName TEXT NOT NULL, 
       badAppPackageName TEXT NOT NULL, 
       goodImageUrl TEXT NOT NULL,
-      selectedDays TEXT NOT NULL,
-      nextRefreshDate TEXT NOT NULL
+      selectedDays TEXT NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS ${COMPLETION_LOGS_TABLE_NAME} (

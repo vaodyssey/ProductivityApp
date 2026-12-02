@@ -21,15 +21,14 @@ export default class CapsuleRepository implements ICapsuleRepository {
         `INSERT INTO capsules (
           id, description, goodHabitName,
           badAppPackageName, goodImageUrl,
-          selectedDays, nextRefreshDate
-      ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          selectedDays
+      ) VALUES (?, ?, ?, ?, ?, ?)`,
         capsule.id,
         capsule.description,
         capsule.goodHabitName,
         capsule.badAppPackageName,
         capsule.goodImageUrl,
         capsule.selectedDays,
-        capsule.nextRefreshDate,
       );
       return result.lastInsertRowId;
     } catch (e) {
@@ -40,16 +39,15 @@ export default class CapsuleRepository implements ICapsuleRepository {
   async getById(id: number): Promise<Capsule | null> {
     try {
       const query = `
-        SELECT
-          id,
-          description,
-          goodHabitName,
-          badAppPackageName,
-          goodImageUrl,
-          selectedDays,
-          nextRefreshDate
-        FROM capsules
-        WHERE id = ?
+    SELECT
+      id,
+      description,
+      goodHabitName,
+      badAppPackageName,
+      goodImageUrl,
+      selectedDays
+    FROM capsules
+    WHERE id = ?
       `;
       const result = await this.db.getFirstAsync<Capsule>(query, id);
       return result;
@@ -67,8 +65,7 @@ export default class CapsuleRepository implements ICapsuleRepository {
           goodHabitName,
           badAppPackageName,
           goodImageUrl,
-          selectedDays,
-          nextRefreshDate
+          selectedDays
         FROM capsules
         ORDER BY id ASC
       `;
@@ -97,15 +94,13 @@ export default class CapsuleRepository implements ICapsuleRepository {
             goodHabitName = ?,
             badAppPackageName = ?,
             goodImageUrl = ?,
-            selectedDays = ?,
-            nextRefreshDate = ?
+            selectedDays = ?
           WHERE id = ?`,
         capsule.description,
         capsule.goodHabitName,
         capsule.badAppPackageName,
         capsule.goodImageUrl,
         capsule.selectedDays,
-        capsule.nextRefreshDate,
         capsule.id,
       );
       return result.changes;

@@ -5,5 +5,4 @@ export interface Capsule {
   badAppPackageName: string;
   goodImageUrl: string;
   selectedDays: string;
-  nextRefreshDate: string;
 }

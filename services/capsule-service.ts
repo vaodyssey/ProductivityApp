@@ -56,8 +56,7 @@ export async function createCapsule({
 
   capsule.id = latestCapsuleId;
   capsule.selectedDays = serializeWeekdays(selectedDays);
-  const nextRefreshDate = getNextRefreshDate();
-  capsule.nextRefreshDate = toDateString(nextRefreshDate);
+
   await capsuleRepository.create(capsule);
 }
 
