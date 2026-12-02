@@ -9,7 +9,7 @@ import {
 } from "@/constants/per-screen/index/constants";
 import FONT_STYLES from "@/constants/text";
 
-import HorizontalSwiper from "@/components/HorizontalSwiper";
+import HorizontalSwiper from "@/components/horizontal-swiper/HorizontalSwiper";
 import Button from "@/components/ui/button";
 import { useCompleteCompletionLogs } from "@/hooks/per-screen/index/use-complete-completion-logs";
 import { useCompletionLogs } from "@/hooks/per-screen/index/use-completion-logs";
@@ -93,7 +93,7 @@ export const ProgressBuddy = ({ scrollViewRef }: ToggleScrollViewProps) => {
           </View>
 
           <Button
-            icon="happy-outline"
+            iconProps={{ icon: "happy-outline" }}
             style={{ width: SCREEN_WIDTH * 0.45 }}
             label="Click here for more!"
             onPress={() => router.push("/(tabs)")}
@@ -114,9 +114,15 @@ const TaskList = ({
   averageCompletionRate,
   toggleCompletion,
 }: TaskListProps) => {
+  const paginationLabels = [
+    { key: "mascot", text: "My Buddy" },
+    { key: "todo-list", text: "My Task" },
+  ];
   return (
     <HorizontalSwiper
       style={styles.habitCardsScrollView}
+      usePagination
+      paginationLabels={paginationLabels}
       pages={[
         {
           key: "mascot",

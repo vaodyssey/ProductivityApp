@@ -23,12 +23,18 @@ export enum ButtonSizes {
 }
 
 interface ButtonProps {
-  label: string;
+  label?: string;
   variant?: ButtonVariants;
-  icon?: string;
   style?: ViewStyle;
   isLoading?: boolean;
+  iconProps?: IconProps;
   onPress?: () => void;
+}
+
+interface IconProps {
+  icon?: string;
+  size?: number;
+  color?: string;
 }
 
 const styles = StyleSheet.create({
@@ -72,9 +78,9 @@ export default function Button(props: ButtonProps) {
   const {
     label,
     variant = ButtonVariants.PRIMARY,
-    icon,
     style,
     isLoading,
+    iconProps,
     onPress,
   } = props;
 
@@ -95,22 +101,24 @@ export default function Button(props: ButtonProps) {
       ) : (
         <View style={styles.iconAndTextWrapper}>
           {/* workaround to bypass the humongous Ionicons type */}
-          {icon && (
+          {iconProps && (
             <Ionicons
-              name={icon as any}
-              size={SCREEN_HEIGHT * 0.02}
-              color={COLOR_WHITE}
+              name={iconProps.icon as any}
+              size={iconProps.size ?? SCREEN_HEIGHT * 0.02}
+              color={iconProps.color ?? COLOR_WHITE}
             />
           )}
-          <Text
-            style={{
-              ...FONT_STYLES.LABEL_STYLE,
-              color: COLOR_WHITE,
-              textAlign: "center",
-            }}
-          >
-            {label}
-          </Text>
+          {label && (
+            <Text
+              style={{
+                ...FONT_STYLES.LABEL_STYLE,
+                color: COLOR_WHITE,
+                textAlign: "center",
+              }}
+            >
+              {label}
+            </Text>
+          )}
         </View>
       )}
     </TouchableOpacity>

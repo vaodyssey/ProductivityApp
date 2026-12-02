@@ -82,7 +82,7 @@ const BackgroundOverlay = ({
       </Pressable>
       <Button
         onPress={() => onCompletion(completionLog.id)}
-        icon="checkmark-circle-outline"
+        iconProps={{ icon: "checkmark-circle-outline" }}
         label={"Complete"}
       />
     </View>

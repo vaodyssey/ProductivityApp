@@ -19,7 +19,9 @@ export const CreateCapsuleNav = ({
         {message}
       </Text>
       <Button
-        icon="add-circle-outline"
+        iconProps={{
+          icon: "add-circle-outline",
+        }}
         style={{ width: SCREEN_WIDTH * 0.45 }}
         label="Create Capsule"
         onPress={() => router.navigate("/create-capsule")}
